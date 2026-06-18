@@ -1,0 +1,37 @@
+---
+description: Project Euler publishing ethics and repo conventions
+alwaysApply: true
+---
+
+# Publishing and Repo Conventions
+
+## Project Euler Publishing Policy
+
+- **Problems 1–100**: OK to publish publicly if discussion teaches methods, not just answers
+- **Problems 101+**: Project Euler asks members **not** to publish solutions publicly. Keep these private (local only, private repo) until John decides otherwise
+- Do not post content that spoils unsolved problems for others
+
+## Repository Layout
+
+```
+problems/
+  euler_0000.py    # Problem Zero (warmup)
+  euler_0001.py    # PE problem 1
+  euler_0002.py    # PE problem 2
+README.md          # project overview, setup, how to run
+requirements.txt   # only if non-stdlib deps are used
+```
+
+- Optional per-problem README only when a single file is insufficient
+- README links to Project Euler; do not paste full problem statements (link instead)
+
+## Git / GitHub
+
+- Commit messages: `Add euler_0000 solution` or `Refactor euler_0014 for readability`
+- Never commit `.env`, cookies, or PE account tokens
+- John controls when to push and submit answers to Project Euler
+- The agent may run `verify_examples()` automatically after code changes (see readable-code rule)
+
+## Agent Scope on New Problems
+
+When John starts a new problem, help with scaffolding (`euler_NNNN.py` template) only. Do not read the problem and propose a mathematical solution path.

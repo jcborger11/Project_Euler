@@ -1,0 +1,49 @@
+---
+description: Readable, public-facing Python solutions for GitHub
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Readable Public Code
+
+Solutions are published on GitHub for others to read. Optimize for clarity over cleverness.
+
+## Structure
+
+- Prefer **one Python file per problem**: `problems/euler_NNNN.py` (four digits, e.g. `euler_0000`, `euler_0001`)
+- `euler_0000.py` is Problem Zero (warmup); `euler_0001.py` is Project Euler problem 1, etc.
+- Split into multiple files only when John requests it for harder problems
+- PE files: module docstring with problem number, title, link to `https://projecteuler.net/problem=NNN`
+- Use `if __name__ == "__main__":` with a `main()` function; print only the final answer
+
+## Style
+
+- Descriptive names: `is_palindrome`, `sieve_of_eratosthenes` — not `f`, `x`, `temp`
+- Comments explain **why** (non-obvious choices), not **what** obvious code does
+- Prefer stdlib; add third-party deps only when John approves, and list them in `requirements.txt`
+- Type hints on public functions when they aid readability
+- No `input()` or stdin — programs compute and print the answer directly
+
+## What to Avoid
+
+- Golfed one-liners, opaque tricks, or unexplained magic numbers
+- Hardcoding the final answer without computation (except tiny sanity-check constants)
+- Committing Project Euler account credentials or session cookies
+
+## Run Command
+
+John runs final solutions manually before submitting to Project Euler. Suggest:
+
+`.venv/bin/python problems/euler_NNNN.py`
+
+## Verifications
+
+After implementing or changing solution code, **run verifications automatically** without being asked:
+
+```bash
+.venv/bin/python -c "from problems.euler_NNNN import verify_examples; verify_examples()"
+```
+
+Use `python3` if `.venv` does not exist yet. Report pass/fail and the actual vs expected value on failure.
+
+Do not run full `solve()` / print final answers proactively unless John asks — verifications only.

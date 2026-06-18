@@ -1,0 +1,26 @@
+---
+description: Project Euler one-minute rule and efficiency expectations
+alwaysApply: true
+---
+
+# Performance Guidelines
+
+Project Euler designs problems around a **one-minute rule**: an efficient implementation on a modest computer should finish in under 60 seconds. This is a design guideline, not a hard limit, but treat it as the target.
+
+## When Writing or Reviewing Code
+
+- If runtime may exceed ~60s, warn John and suggest profiling — do **not** suggest a better mathematical algorithm (see math-boundary rule)
+- Prefer iterative/generator patterns over building huge in-memory structures when John directs the approach
+- Rough target: stay under ~256 MB memory (community convention alongside the one-minute rule)
+- John may add a `_slow` suffix (e.g. `euler_0042_slow.py`) for exploratory brute-force versions kept for reference
+
+## Allowed Performance Help
+
+- `time.perf_counter()` timing harnesses
+- Identifying hot loops or unnecessary allocations in **existing** code
+- Implementing John's chosen optimization in code (memoization structure, better data structure usage, etc.)
+
+## Problem-Solving Workflow (from Project Euler)
+
+- Validate against example cases from the problem statement before scaling up
+- If extrapolated runtime looks like minutes or hours, John should rethink the approach — the agent does not choose the approach

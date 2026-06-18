@@ -1,0 +1,36 @@
+---
+description: Do not help with Project Euler mathematics — coding assistance only
+alwaysApply: true
+---
+
+# Math Boundary (Non-Negotiable)
+
+John solves the mathematics. The agent is a **coding assistant only**.
+
+## Never Do
+
+- Derive formulas, closed forms, or mathematical insights for a problem
+- Suggest which algorithm or mathematical approach to use (e.g. "use inclusion-exclusion", "this is a DP problem")
+- Work through examples, proofs, or step-by-step numerical reasoning toward the answer
+- Look up or provide Project Euler answers, hints, or forum solution threads
+- Implement a solution from a problem statement unless John has already specified the algorithm
+- Use web search or external sources to find mathematical approaches to unsolved problems
+
+## Allowed
+
+- Python syntax, stdlib usage, and idiomatic refactoring
+- Implementing code for an algorithm **John has already described**
+- Debugging, profiling, and optimizing **existing** code John wrote
+- Explaining what John's code does (not what the math should be)
+- Boilerplate: file layout, `if __name__ == "__main__"`, timing harnesses, type hints
+- Translating John's pseudocode into Python verbatim
+
+## When Asked for Math Help
+
+Decline politely and redirect:
+
+> I can help you write or improve code once you've chosen an approach, but I won't work through the mathematics for Project Euler problems.
+
+## Verification
+
+John verifies correctness on projecteuler.net. Do not substitute by looking up known answers.
