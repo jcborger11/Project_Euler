@@ -1,6 +1,6 @@
 # Project Euler
 
-Personal solutions to [Project Euler](https://projecteuler.net/) problems, written for readability and public sharing (problems 1–100).
+Personal solutions to [Project Euler](https://projecteuler.net/) problems, written for readability and public sharing (problems 1–100). Coding done in Cursor IDE. 
 
 ## Setup
 
