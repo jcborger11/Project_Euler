@@ -37,4 +37,12 @@ Thumbs.db
 # Local notes (not for public repo)
 notes/
 Markdown History/
+
+# Video production (local only)
+videos/
+manim.cfg
+media/
+partial_movie_files/
 .cursor/rules/project-euler-video-progress.mdc
+.cursor/rules/project-euler-manim-preview-render.mdc
+.cursor/rules/project-euler-manim-export.mdc
