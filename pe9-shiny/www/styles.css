@@ -1,0 +1,138 @@
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+}
+
+.app-container {
+  min-height: 100vh;
+  padding: 1.5rem 2rem 2rem;
+  transition: background-color 0.15s ease;
+}
+
+.intro {
+  color: #444;
+  max-width: 52rem;
+}
+
+.intro-no-break {
+  white-space: nowrap;
+}
+
+.controls-legend {
+  color: #666;
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+}
+
+.triplet-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.value-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  height: 3.75rem;
+  padding: 0 0.75rem;
+  border: 2px solid #333;
+  border-radius: 0.35rem;
+  font-family: "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 2rem;
+  font-weight: 600;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.value-box-selected {
+  border-width: 4px;
+  border-color: #1565c0;
+  background: #e3f2fd;
+}
+
+.value-box-readonly {
+  background: #f5f5f5;
+  color: #444;
+}
+
+.triplet-win .value-box {
+  border-color: #2e7d32;
+}
+
+.triplet-win .value-box-selected {
+  border-color: #1b5e20;
+  background: #c8e6c9;
+}
+
+.equation-sign {
+  font-size: 2rem;
+  font-weight: 300;
+  color: #333;
+  line-height: 1;
+}
+
+.equation-display {
+  margin-top: 1.5rem;
+  font-family: "SF Mono", "Menlo", "Consolas", monospace;
+  color: #222;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.equation-main {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.equation-sum {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.equation-display.win .equation-main,
+.equation-display.win .equation-sum {
+  color: #1b5e20;
+}
+
+.error-panel {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 36rem;
+}
+
+.error-banner {
+  padding: 0.75rem 1rem;
+  border-radius: 0.35rem;
+  border: 2px solid #c62828;
+  background: #ffebee;
+  color: #b71c1c;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.error-banner.flash {
+  animation: error-flash 0.55s ease;
+}
+
+@keyframes error-flash {
+  0% {
+    background: #ef5350;
+    color: #fff;
+    border-color: #b71c1c;
+    transform: scale(1.02);
+  }
+  100% {
+    background: #ffebee;
+    color: #b71c1c;
+    border-color: #c62828;
+    transform: scale(1);
+  }
+}
