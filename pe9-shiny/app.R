@@ -146,7 +146,13 @@ server <- function(input, output, session) {
   output$error_panel <- renderUI({
     st <- status()
     nonce <- flash_nonce()
-    flash_class <- if (nonce > 0L) " error-banner flash" else " error-banner"
+    # Alternate flash-0 / flash-1 so the class *changes* each bump and CSS
+    # restarts the animation (same class name alone does not replay).
+    flash_class <- if (nonce > 0L) {
+      paste("error-banner", if (nonce %% 2L == 0L) "flash-0" else "flash-1")
+    } else {
+      "error-banner"
+    }
 
     banners <- list()
 
@@ -155,7 +161,7 @@ server <- function(input, output, session) {
         banners,
         list(
           div(
-            class = trimws(flash_class),
+            class = flash_class,
             sprintf(
               "c = \u221a(%d\u00b2 + %d\u00b2) \u2248 %.4f is not an integer \u2014 not a Pythagorean triple",
               st$a,
@@ -172,7 +178,7 @@ server <- function(input, output, session) {
         banners,
         list(
           div(
-            class = trimws(flash_class),
+            class = flash_class,
             sprintf("a + b + c = %d \u2260 1000", st$sum)
           )
         )
@@ -183,7 +189,7 @@ server <- function(input, output, session) {
       return(NULL)
     }
 
-  div(class = "error-panel", banners)
+    div(class = "error-panel", banners)
   })
 }
 

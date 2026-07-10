@@ -118,7 +118,8 @@ body {
   font-weight: 500;
 }
 
-.error-banner.flash {
+.error-banner.flash-0,
+.error-banner.flash-1 {
   animation: error-flash 0.55s ease;
 }
 
