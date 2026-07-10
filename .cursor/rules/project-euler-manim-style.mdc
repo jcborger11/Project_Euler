@@ -1,0 +1,47 @@
+---
+description: Cross-video Manim typography and colors from common/style.py
+globs: videos/manim/**/*.py
+alwaysApply: false
+---
+
+# Manim cross-video style
+
+## Source of truth
+
+Import tokens and helpers from `videos/manim/common/style.py`:
+
+```python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import import_common  # noqa: F401
+
+from common.style import MATH_FONT, PROBLEM_FONT, GHOST_OPACITY, highlight_box
+```
+
+Do **not** invent new `font_size=`, color constants, or box buffs in scene or shared-layout files when `common.style` already defines them.
+
+## Scope split
+
+| Module | Owns |
+|--------|------|
+| `common/style.py` | Channel look: fonts, semantic colors, standard boxes |
+| `euler_NNNN/shared_*_layout.py` | This video only: end-state builders, scene handoffs |
+| `common/animations/` | Reusable motion (pause overlay, etc.) |
+
+## New problem scaffolding
+
+When creating `videos/manim/euler_NNNN/`:
+
+1. Import typography and colors from `common.style`.
+2. Put problem-specific layout and `build_sceneN_end_state()` in a new `shared_*_layout.py`.
+3. Use PE3 (`videos/manim/euler_0003/`) as the structural reference for handoffs — not for copying constants.
+
+## Published videos
+
+Do **not** retrofit `euler_0001`–`euler_0003` to import `common.style` unless John asks for a re-export. Apply this rule to **new** Manim work (PE4+).
+
+## Read discipline
+
+When editing a scene, `grep` the relevant builder in `shared_*_layout.py`. Do not read the full shared layout file unless implementing a new handoff.

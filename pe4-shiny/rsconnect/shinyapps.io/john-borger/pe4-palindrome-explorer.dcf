@@ -1,0 +1,10 @@
+name: pe4-palindrome-explorer
+title:
+username: john-borger
+account: john-borger
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17536837
+bundleId: 12159299
+url: https://john-borger.shinyapps.io/pe4-palindrome-explorer/
+version: 1
