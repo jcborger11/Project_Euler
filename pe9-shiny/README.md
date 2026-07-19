@@ -1,6 +1,6 @@
 # PE9 Pythagorean Triplet Explorer
 
-Keyboard-driven Shiny app for exploring Pythagorean triples in the spirit of [Project Euler Problem 9](https://projecteuler.net/problem=9).
+Keyboard-driven Shiny app for exploring Pythagorean triples in the spirit of [Project Euler Problem 9](https://projecteuler.net/problem=9). Legs **a** and **b** can also be typed directly.
 
 This is an exploratory toy — it does not compute or reveal the Project Euler answer.
 
@@ -29,12 +29,14 @@ Or from terminal:
 cd pe9-shiny && Rscript -e 'shiny::runApp(".")'
 ```
 
-## Keyboard controls
+## Controls
 
-| Key | Action |
+| Key / action | Effect |
 |-----|--------|
-| `←` / `→` | Select leg **a** or **b** |
-| `↑` / `↓` | Increase or decrease the selected leg (positive integers, minimum 1) |
+| `←` / `→` | Select leg **a** or **b** (and focus that input) |
+| `↑` / `↓` | Increase or decrease the selected leg by 1 (minimum 1) |
+| Click / Tab into **a** or **b** | Type a value directly; Enter or blur commits |
+| Type digits | Edit the focused leg (positive integers, minimum 1) |
 
 **c** is computed from `a² + b² = c²` and cannot be edited directly.
 

@@ -2,16 +2,25 @@ library(shiny)
 
 source("R/pythagorean.R", local = TRUE)
 
-value_box <- function(value, is_selected, editable = TRUE) {
-  classes <- c("value-box")
-  if (editable && is_selected) {
+leg_input <- function(id, value, is_selected) {
+  classes <- c("value-box", "leg-input")
+  if (is_selected) {
     classes <- c(classes, "value-box-selected")
   }
-  if (!editable) {
-    classes <- c(classes, "value-box-readonly")
-  }
 
-  span(class = classes, value)
+  tags$input(
+    id = id,
+    type = "number",
+    class = paste(classes, collapse = " "),
+    min = MIN_LEG,
+    step = 1,
+    value = value,
+    `data-leg-id` = id
+  )
+}
+
+c_value_box <- function(value) {
+  span(class = "value-box value-box-readonly", value)
 }
 
 ui <- fluidPage(
@@ -46,8 +55,19 @@ ui <- fluidPage(
       ),
       " Find a Pythagorean triple whose sum is 1000."
     ),
-    p(class = "controls-legend", "\u2190 \u2192 select leg \u00b7 \u2191 \u2193 change value"),
-    uiOutput("triplet_display"),
+    p(
+      class = "controls-legend",
+      "\u2190 \u2192 select leg \u00b7 \u2191 \u2193 step \u00b7 or type a / b"
+    ),
+    div(
+      id = "triplet-row",
+      class = "triplet-row",
+      leg_input("leg_a", default_ab()[1L], is_selected = TRUE),
+      span(class = "equation-sign", "\u00b2 +"),
+      leg_input("leg_b", default_ab()[2L], is_selected = FALSE),
+      span(class = "equation-sign", "\u00b2 ="),
+      uiOutput("c_box", inline = TRUE)
+    ),
     uiOutput("equation_display"),
     uiOutput("error_panel")
   )
@@ -67,6 +87,42 @@ server <- function(input, output, session) {
     flash_nonce(flash_nonce() + 1L)
   }
 
+  sync_leg_inputs <- function(
+    vals = ab(),
+    sel = selected_leg(),
+    win = isTRUE(status()$sum_ok),
+    focus = TRUE
+  ) {
+    session$sendCustomMessage(
+      "pe9_sync",
+      list(
+        a = vals[1L],
+        b = vals[2L],
+        selected = sel,
+        win = win,
+        focus = isTRUE(focus)
+      )
+    )
+  }
+
+  apply_leg_value <- function(index, raw) {
+    if (is.null(raw) || identical(raw, "") || is.na(raw)) {
+      return(invisible(NULL))
+    }
+    parsed <- suppressWarnings(as.integer(raw))
+    if (is.na(parsed)) {
+      return(invisible(NULL))
+    }
+    parsed <- max(MIN_LEG, parsed)
+    vals <- ab()
+    if (identical(vals[index], parsed)) {
+      return(invisible(NULL))
+    }
+    vals[index] <- parsed
+    ab(vals)
+    bump_flash()
+  }
+
   observeEvent(input$key_event, {
     key <- input$key_event$key
     vals <- ab()
@@ -74,18 +130,40 @@ server <- function(input, output, session) {
 
     if (identical(key, "ArrowLeft")) {
       selected_leg((sel - 1L) %% 2L)
+      sync_leg_inputs(vals = vals, sel = selected_leg())
     } else if (identical(key, "ArrowRight")) {
       selected_leg((sel + 1L) %% 2L)
+      sync_leg_inputs(vals = vals, sel = selected_leg())
     } else if (identical(key, "ArrowUp")) {
       vals[sel + 1L] <- vals[sel + 1L] + 1L
       ab(vals)
       bump_flash()
+      sync_leg_inputs(vals = vals, sel = sel)
     } else if (identical(key, "ArrowDown")) {
       vals[sel + 1L] <- max(MIN_LEG, vals[sel + 1L] - 1L)
       ab(vals)
       bump_flash()
+      sync_leg_inputs(vals = vals, sel = sel)
     }
   })
+
+  observeEvent(input$leg_select, {
+    sel <- as.integer(input$leg_select)
+    if (!is.na(sel) && sel %in% c(0L, 1L)) {
+      selected_leg(sel)
+      sync_leg_inputs(focus = FALSE)
+    }
+  }, ignoreInit = TRUE)
+
+  observeEvent(input$leg_a_commit, {
+    apply_leg_value(1L, input$leg_a_commit)
+    sync_leg_inputs(focus = FALSE)
+  }, ignoreInit = TRUE)
+
+  observeEvent(input$leg_b_commit, {
+    apply_leg_value(2L, input$leg_b_commit)
+    sync_leg_inputs(focus = FALSE)
+  }, ignoreInit = TRUE)
 
   output$background_style <- renderUI({
     st <- status()
@@ -93,25 +171,14 @@ server <- function(input, output, session) {
     tags$style(HTML(sprintf("#app.app-container { background-color: %s; }", bg)))
   })
 
-  output$triplet_display <- renderUI({
+  output$c_box <- renderUI({
     st <- status()
-    sel <- selected_leg()
-    win <- isTRUE(st$sum_ok)
-
     c_display <- if (isTRUE(st$is_pythagorean)) {
       as.character(st$c)
     } else {
       sprintf("%.4f", st$c_raw)
     }
-
-    div(
-      class = if (win) "triplet-row triplet-win" else "triplet-row",
-      value_box(st$a, sel == 0L, editable = TRUE),
-      span(class = "equation-sign", "\u00b2 +"),
-      value_box(st$b, sel == 1L, editable = TRUE),
-      span(class = "equation-sign", "\u00b2 ="),
-      value_box(c_display, FALSE, editable = FALSE)
-    )
+    c_value_box(c_display)
   })
 
   output$equation_display <- renderUI({
