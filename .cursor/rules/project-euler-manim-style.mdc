@@ -1,5 +1,5 @@
 ---
-description: Cross-video Manim typography and colors from common/style.py
+description: Cross-video Manim typography, colors, and algebra motion conventions
 globs: videos/manim/**/*.py
 alwaysApply: false
 ---
@@ -22,21 +22,86 @@ from common.style import MATH_FONT, PROBLEM_FONT, GHOST_OPACITY, highlight_box
 
 Do **not** invent new `font_size=`, color constants, or box buffs in scene or shared-layout files when `common.style` already defines them.
 
+## Ghost floats
+
+Parked / floated copies of an expression (corner ghosts, drop-ghosts, float-to-slot) use `GHOST_OPACITY` from `common.style`. **Default is fully opaque (`1.0`)** — do not fade ghosts to a translucent look unless John asks for a dimmed variant for that beat. Pass an explicit lower opacity only when he requests it.
+
 ## Scope split
 
 | Module | Owns |
 |--------|------|
 | `common/style.py` | Channel look: fonts, semantic colors, standard boxes |
 | `euler_NNNN/shared_*_layout.py` | This video only: end-state builders, scene handoffs |
-| `common/animations/` | Reusable motion (pause overlay, etc.) |
+| `common/animations/` | Reusable motion (`pause_overlay`, `write_in_black`, `subtract_slide`, …) |
+
+## Algebra motion
+
+**Move-term algebra / subtract slide:** When a step is adding/subtracting the same quantity on both sides (or moving a term across `=`), morph **in place** with `ReplacementTransform` / `FadeIn` / `FadeOut` so the term slides. Do **not** stack a second copy of the equation for that step. When John says **subtract slide** (or addition slide across `=`), use `play_subtract_slide` from `common.animations.subtract_slide`: position `new` first, pass `transforms` (old→new index pairs for keepers and movers), `fade_out` / `fade_in` for the sign flip. Defaults match PE9 Scene 3 (`SUBTRACT_SLIDE_RUN`). Preview: `preview_subtract_slide.py`.
+
+**New line** is fine for rewrites that are not move-term (factor, expand, substitute, clear denominators, etc.).
+
+**Distribute FOIL:** When expanding a product by distributing one factor at a time onto several terms, use this beat (not a bare Write of the whole RHS):
+
+1. Colored curved arrows from the current source factor → each target factor
+2. Write the matching product chunk on the next line in that same color
+3. Fade the arrows
+4. Repeat for the next source; when all chunks are in, settle the FOIL line to white
+
+Color rules: one semantic color per source group; arrows and written chunk match; `=` stays white. Problem-specific `MathTex` / index slices stay in that video’s `shared_*_layout.py` — do not copy PE4’s place-value terms into other problems. Reuse the motion idea (and optionally lift a thin arrow helper into `common/animations/` only after a second video needs it).
+
+**Write in black:** When John says **write in black**, use `play_write_in_black` from `common.animations.write_in_black`. Black `Write` of a copy covers the old mobject L→R; a delayed white `Write` of the replacement sits on top. Position `new` first (`new.move_to(old)`), then `play_write_in_black(self, old, new)`. Defaults match PE4 Scene 4 (`COVER_RUN` / `WRITE_RUN` / `REWRITE_DELAY`). Preview: `preview_write_in_black.py`.
+
+**Stacked relations (soft preference):** When equations or inequalities are stacked vertically, prefer aligning the relation signs (`=`, `<`, `>`, `≤`, `≥`, etc.) on a shared horizontal column so the eyes can scan down the equals/inequality chain. Override freely when layout, animation, or readability is better without alignment (tight frames, mixed-width sides, decorative stacks, etc.).
+
+References: move-term / subtract slide / stacked relations — PE9 Scene 2 (`scene_02_euclid_unit_circle.py`) and Scene 3 (`scene_03_substitution.py`); helper `play_subtract_slide`. Distribute FOIL — PE4 Scene 2 (`scene_02_end_in_nine.py`; helpers `scene2_foil_triple_arrows`, `SCENE2_FOIL_ARROW_COLORS` in `shared_palindrome_layout.py`). Write in black — PE4 Scene 4 (`scene_04_search_columns.py`).
+
+## Scene 1 opener
+
+**Scene 1 always opens by writing out the problem statement** with `Write` (not `self.add`, `FadeIn`, or a hard cut onto an already-visible card). Typical beat:
+
+1. Build the problem text via the video’s `build_problem_text()` (or equivalent from `shared_*_layout.py` / `problem_text_line`)
+2. `self.play(Write(problem), …)` so the statement draws on screen
+3. Short hold, then continue into the scene’s teaching beat
+
+Later scenes may open on a prior end-state with `self.add(...)`. Only Scene 1 introduces the problem via `Write`.
+
+Reference: PE5 Scene 1 (`scene_01_divisibility.py` — `Write(problem)` then `PROBLEM_HOLD`).
+
+## Shared layout TOC
+
+Every new `videos/manim/euler_NNNN/shared_*_layout.py` must stay navigable as it grows. Do **not** require retrofitting older videos (PE5 and earlier) unless John asks.
+
+**Module docstring** — include a short section index near the top (after the one-line summary). Approximate line numbers are fine; update them when adding a major section, not on every tiny edit:
+
+```python
+"""Shared layout — Problem N …
+
+Section index (search these banners, or jump by line):
+  Shared / problem text .......... ~NNN
+  Scene 1 … ...................... ~NNN
+  Scene 2 … ...................... ~NNN
+  Scene end-states / stills ...... ~NNN
+"""
+```
+
+**Body banners** — start each major block with a matching comment so search lands in the right neighborhood:
+
+```python
+# =============================================================================
+# Scene 2 — FTA / factor trees
+# =============================================================================
+```
+
+Add a banner when a scene’s builders (or end-state / still helpers) begin. Prefer scene-scoped sections over one undifferentiated pile of functions. Splitting into multiple `shared_*.py` files is optional; TOC + banners are the default.
 
 ## New problem scaffolding
 
 When creating `videos/manim/euler_NNNN/`:
 
 1. Import typography and colors from `common.style`.
-2. Put problem-specific layout and `build_sceneN_end_state()` in a new `shared_*_layout.py`.
-3. Use PE3 (`videos/manim/euler_0003/`) as the structural reference for handoffs — not for copying constants.
+2. Put problem-specific layout and `build_sceneN_end_state()` in a new `shared_*_layout.py`, with the **Shared layout TOC** (docstring index + section banners) from the start — even if early sections are nearly empty.
+3. Scene 1 opens with `Write` of the problem statement (see **Scene 1 opener** above).
+4. Use PE3 (`videos/manim/euler_0003/`) as the structural reference for handoffs — not for copying constants.
 
 ## Published videos
 
@@ -44,4 +109,4 @@ Do **not** retrofit `euler_0001`–`euler_0003` to import `common.style` unless 
 
 ## Read discipline
 
-When editing a scene, `grep` the relevant builder in `shared_*_layout.py`. Do not read the full shared layout file unless implementing a new handoff.
+When editing a scene, search the matching section banner or TOC entry in `shared_*_layout.py`, then `grep` the relevant builder. Do not read the full shared layout file unless implementing a new handoff or a new major section.

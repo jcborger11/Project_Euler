@@ -1,0 +1,53 @@
+---
+description: Destination/still frames are static PNGs via still_*.py, saved next to the LQ MP4
+globs: videos/manim/**/*.py
+alwaysApply: true
+---
+
+# Manim Destination Frames (stills)
+
+## Trigger phrases
+
+When John says any of: **destination frame**, **still**, **layout still**, **reference still**, **compose the still** — treat as a **static PNG layout**, not a scene animation.
+
+## Do this
+
+1. Create or update `videos/manim/euler_NNNN/still_*.py` with a `Scene` that only `self.add(...)` — **no** `self.play` / waits / timing.
+2. Optional: put reusable composition in `shared_*_layout.py` (same handoff builders as the animated scene when matching an end state).
+3. Render with `--save_last_frame` (PNG only — not a full MP4 scene re-render):
+
+```bash
+.venv/bin/manim -ql --save_last_frame videos/manim/euler_NNNN/still_<name>.py <StillClassName>
+```
+
+4. **Copy the PNG into the same folder as that scene’s LQ MP4** (mandatory):
+
+```
+videos/renders/videos/<scene_module_stem>/480p15/<SceneClassName>_destination.png
+```
+
+Example (Scene 4):
+
+```bash
+cp videos/renders/images/still_scene4_*/<StillClassName>_ManimCE_*.png \
+  videos/renders/videos/scene_04_search_columns/480p15/Problem4Scene4_destination.png
+```
+
+If the LQ `480p15/` folder does not exist yet, create it. Prefer `<AnimatedSceneClass>_destination.png` when the still belongs to a known scene; otherwise use a clear still name in that same `480p15/` directory.
+
+5. Report in the final message: `Still: OK`, the `--save_last_frame` command, and the **destination PNG path next to the LQ MP4**.
+
+## Do not
+
+- Bake destination layout into the animated `scene_*.py` as a substitute for a still
+- Use ffmpeg / “last frame of the MP4” as the primary way to make a destination frame
+- Put the deliverable only under `videos/renders/images/` or `videos/renders/reference/` — those may be intermediate/archive copies; the **required** copy is beside the LQ MP4
+- Pass `-p` / `--preview`
+
+## Override vs preview-render rule
+
+For `still_*.py` (or any turn whose goal is a destination frame), the last render action is `-ql --save_last_frame` + copy into `480p15/`, **not** a plain `-ql` MP4 of the animated scene. Do not re-render the animated scene unless John also asked for animation changes.
+
+## PE3 / PE4 reference
+
+Structural examples: `videos/manim/euler_0003/still_*.py`, `videos/manim/euler_0004/still_scene2_mod10_table.py`.
