@@ -1,5 +1,5 @@
 ---
-description: Cross-video Manim typography, colors, and algebra motion conventions
+description: Cross-video Manim typography, colors, algebra motion, and derivation-scene play
 globs: videos/manim/**/*.py
 alwaysApply: false
 ---
@@ -32,13 +32,36 @@ Parked / floated copies of an expression (corner ghosts, drop-ghosts, float-to-s
 |--------|------|
 | `common/style.py` | Channel look: fonts, semantic colors, standard boxes |
 | `euler_NNNN/shared_*_layout.py` | This video only: end-state builders, scene handoffs |
-| `common/animations/` | Reusable motion (`pause_overlay`, `write_in_black`, `subtract_slide`, …) |
+| `common/animations/` | Reusable motion (`pause_overlay`, `write_in_black`, `subtract_slide`, `pdf_scroll`, …) |
+
+## Derivation scenes
+
+When John says **derivation**, **usual derivation**, or attaches a handwritten/typed proof, this section is the spec. **Do not** open older problem scenes (PE5/PE6/PE9, etc.) to rediscover timing, equals alignment, or ghost-float style.
+
+**Source.** John's line list is the shot list. Do not add, drop, or reorder lines. Paper ink is not the channel look: body math is white; asides are red (`HIGHLIGHT_BOX_COLOR`); the final claim uses `answer_box` (green).
+
+**Layout** (in that video’s `shared_*_layout.py`):
+
+1. Build every `MathTex` in **final seats** before any `play`.
+2. Stacked relations: align `=` / `<` / `>` / `≤` / `≥` on one vertical column. Skip only when the frame is too tight or John wants a different grouping.
+3. Fit the group in the region John named (right gutter, left column, under the card). Scale the group down if needed. Start from `DERIV_FONT` / `NOTE_FONT` in `common.style` — do **not** invent a `font_size`.
+4. Scene file owns `Write` order and holds; shared layout owns geometry.
+
+**Play** (default beats):
+
+1. Later scenes: `self.add` the named end-state, short `OPEN_HOLD`. Scene 1 still `Write`s the problem (see **Scene 1 opener**).
+2. `Write` **one line at a time**. A definition row may be two beats (statement, then arrow + equivalent form). Do not `FadeIn` / `self.add` the whole stack.
+3. Hold `STEP_HOLD ≈ 1.2s` after each line (`WRITE_RUN ≈ 1.0`, `FLOAT_RUN ≈ 1.15`).
+4. **New line** for rewrites that are not move-term (factor, expand, substitute, take log, combine exponents, …).
+5. **Ghost-float** when a later line reuses a term from an earlier one: `source.copy()` then `ReplacementTransform` into the dest piece. That transform is the landing — it adds the dest. Never `set_opacity(0)` on a dest that was never `Write`/`add`ed and then `remove` the ghost; the dest will never appear.
+6. Teaching asides (curved arrow, `10^?`, “what power?”) stay red and off the main equals column when there is room.
+7. `Create(answer_box(...))` on the final claim; `END_HOLD ≈ 2.5s`.
+
+**Overrides** — only when John names them, or the algebra step is that kind: subtract slide, write in black, distribute FOIL (next section).
 
 ## Algebra motion
 
-**Move-term algebra / subtract slide:** When a step is adding/subtracting the same quantity on both sides (or moving a term across `=`), morph **in place** with `ReplacementTransform` / `FadeIn` / `FadeOut` so the term slides. Do **not** stack a second copy of the equation for that step. When John says **subtract slide** (or addition slide across `=`), use `play_subtract_slide` from `common.animations.subtract_slide`: position `new` first, pass `transforms` (old→new index pairs for keepers and movers), `fade_out` / `fade_in` for the sign flip. Defaults match PE9 Scene 3 (`SUBTRACT_SLIDE_RUN`). Preview: `preview_subtract_slide.py`.
-
-**New line** is fine for rewrites that are not move-term (factor, expand, substitute, clear denominators, etc.).
+**Move-term algebra / subtract slide:** When a step is adding/subtracting the same quantity on both sides (or moving a term across `=`), morph **in place** with `ReplacementTransform` / `FadeIn` / `FadeOut` so the term slides. Do **not** stack a second copy of the equation for that step. When John says **subtract slide** (or addition slide across `=`), use `play_subtract_slide` from `common.animations.subtract_slide`: position `new` first, pass `transforms` (old→new index pairs for keepers and movers), `fade_out` / `fade_in` for the sign flip. Defaults: `SUBTRACT_SLIDE_RUN`. Preview: `preview_subtract_slide.py`.
 
 **Distribute FOIL:** When expanding a product by distributing one factor at a time onto several terms, use this beat (not a bare Write of the whole RHS):
 
@@ -47,17 +70,15 @@ Parked / floated copies of an expression (corner ghosts, drop-ghosts, float-to-s
 3. Fade the arrows
 4. Repeat for the next source; when all chunks are in, settle the FOIL line to white
 
-Color rules: one semantic color per source group; arrows and written chunk match; `=` stays white. Problem-specific `MathTex` / index slices stay in that video’s `shared_*_layout.py` — do not copy PE4’s place-value terms into other problems. Reuse the motion idea (and optionally lift a thin arrow helper into `common/animations/` only after a second video needs it).
+Color rules: one semantic color per source group; arrows and written chunk match; `=` stays white. Problem-specific `MathTex` / index slices stay in that video’s `shared_*_layout.py`. Reuse the motion idea (and optionally lift a thin arrow helper into `common/animations/` only after a second video needs it).
 
-**Write in black:** When John says **write in black**, use `play_write_in_black` from `common.animations.write_in_black`. Black `Write` of a copy covers the old mobject L→R; a delayed white `Write` of the replacement sits on top. Position `new` first (`new.move_to(old)`), then `play_write_in_black(self, old, new)`. Defaults match PE4 Scene 4 (`COVER_RUN` / `WRITE_RUN` / `REWRITE_DELAY`). Preview: `preview_write_in_black.py`.
+**Write in black:** When John says **write in black**, use `play_write_in_black` from `common.animations.write_in_black`. Black `Write` of a copy covers the old mobject L→R; a delayed white `Write` of the replacement sits on top. Position `new` first (`new.move_to(old)`), then `play_write_in_black(self, old, new)`. Defaults: `COVER_RUN` / `WRITE_RUN` / `REWRITE_DELAY`. Preview: `preview_write_in_black.py`.
 
-**Stacked relations (soft preference):** When equations or inequalities are stacked vertically, prefer aligning the relation signs (`=`, `<`, `>`, `≤`, `≥`, etc.) on a shared horizontal column so the eyes can scan down the equals/inequality chain. Override freely when layout, animation, or readability is better without alignment (tight frames, mixed-width sides, decorative stacks, etc.).
-
-References: move-term / subtract slide / stacked relations — PE9 Scene 2 (`scene_02_euclid_unit_circle.py`) and Scene 3 (`scene_03_substitution.py`); helper `play_subtract_slide`. Distribute FOIL — PE4 Scene 2 (`scene_02_end_in_nine.py`; helpers `scene2_foil_triple_arrows`, `SCENE2_FOIL_ARROW_COLORS` in `shared_palindrome_layout.py`). Write in black — PE4 Scene 4 (`scene_04_search_columns.py`).
+**PDF scroll:** When John says **PDF scroll** (stacked page PNGs / raster strip), use `common.animations.pdf_scroll`: `build_image_strip`, `place_paper_below_anchor`, record `viewport_top = strip.get_top()[1]`, `FadeIn` + hold on page 1, then `scroll_shift_to_point(page, x_frac, y_frac_from_top, viewport_y=…)` and `play_pdf_scroll(self, strip, shift, viewport_top)`. Hard black mask at the initial top edge — content never draws above it. Page-normalized fractions for highlights/targets live in that video’s `shared_*_layout.py`. Defaults: `PDF_SCROLL_RUN` / `PDF_SCROLL_FADE_IN_RUN`. Preview: `preview_pdf_scroll.py`. Reference: PE7 Scene 1.
 
 ## Scene 1 opener
 
-**Scene 1 always opens by writing out the problem statement** with `Write` (not `self.add`, `FadeIn`, or a hard cut onto an already-visible card). Typical beat:
+**`euler_*` videos:** Scene 1 always opens by writing out the problem statement with `Write` (not `self.add`, `FadeIn`, or a hard cut onto an already-visible card). Typical beat:
 
 1. Build the problem text via the video’s `build_problem_text()` (or equivalent from `shared_*_layout.py` / `problem_text_line`)
 2. `self.play(Write(problem), …)` so the statement draws on screen
@@ -65,11 +86,11 @@ References: move-term / subtract slide / stacked relations — PE9 Scene 2 (`sce
 
 Later scenes may open on a prior end-state with `self.add(...)`. Only Scene 1 introduces the problem via `Write`.
 
-Reference: PE5 Scene 1 (`scene_01_divisibility.py` — `Write(problem)` then `PROBLEM_HOLD`).
+**Other videos** (any folder under `videos/manim/` whose name does not start with `euler_`, including `weak_induction` and `strong_induction`): the storyboard decides the open. Do not invent a Project Euler problem card.
 
 ## Shared layout TOC
 
-Every new `videos/manim/euler_NNNN/shared_*_layout.py` must stay navigable as it grows. Do **not** require retrofitting older videos (PE5 and earlier) unless John asks.
+Every new `videos/manim/<slug>/shared_*_layout.py` must stay navigable as it grows. Do **not** require retrofitting older videos (PE5 and earlier) unless John asks.
 
 **Module docstring** — include a short section index near the top (after the one-line summary). Approximate line numbers are fine; update them when adding a major section, not on every tiny edit:
 
@@ -94,14 +115,19 @@ Section index (search these banners, or jump by line):
 
 Add a banner when a scene’s builders (or end-state / still helpers) begin. Prefer scene-scoped sections over one undifferentiated pile of functions. Splitting into multiple `shared_*.py` files is optional; TOC + banners are the default.
 
-## New problem scaffolding
+## New video scaffolding
 
-When creating `videos/manim/euler_NNNN/`:
+When creating `videos/manim/<slug>/`:
 
-1. Import typography and colors from `common.style`.
-2. Put problem-specific layout and `build_sceneN_end_state()` in a new `shared_*_layout.py`, with the **Shared layout TOC** (docstring index + section banners) from the start — even if early sections are nearly empty.
-3. Scene 1 opens with `Write` of the problem statement (see **Scene 1 opener** above).
-4. Use PE3 (`videos/manim/euler_0003/`) as the structural reference for handoffs — not for copying constants.
+1. One folder per video, **directly** under `videos/manim/` (a scene’s `parents[1]` must be `videos/manim` so `import_common` works). Project Euler slugs are `euler_NNNN`. Other videos use a short name with no `euler_` prefix (`weak_induction`, `strong_induction`).
+2. Import typography and colors from `common.style`.
+3. Put this video’s layout and `build_sceneN_end_state()` in `shared_*_layout.py`, with the **Shared layout TOC** (docstring index + section banners) from the start — even if early sections are nearly empty.
+4. Storyboard: `videos/storyboards/<slug>_storyboard.md`, including a **Manim build tracker**. Exports: `videos/exports/<slug>/` (flat 1080p60 MP4s named by class).
+5. Give each scene file a unique module stem (`weak_induction_scene_01_<beat>.py`). Manim’s render folder is the filename, so a second video must not reuse `scene_01_….py`.
+6. `euler_*` only: Scene 1 opens with `Write` of the problem statement (see **Scene 1 opener**). Other videos: the storyboard decides the open.
+7. Use PE3 (`videos/manim/euler_0003/`) as the structural reference for end-state handoffs — not for copying constants.
+
+`weak_induction` and `strong_induction` use `common/style.py`, `common/animations/`, preview renders, stills, and the same quality tiers as Project Euler. They are not rows in `notes/video_progress.md`. `videos/pre_export.py` and `videos/cleanup_published.sh` take a Project Euler problem number; export these two from their storyboard commands into `videos/exports/<slug>/`.
 
 ## Published videos
 
@@ -110,3 +136,5 @@ Do **not** retrofit `euler_0001`–`euler_0003` to import `common.style` unless 
 ## Read discipline
 
 When editing a scene, search the matching section banner or TOC entry in `shared_*_layout.py`, then `grep` the relevant builder. Do not read the full shared layout file unless implementing a new handoff or a new major section.
+
+For a **new derivation**, follow **Derivation scenes** above. Do not read older problem scenes for Write pacing, equals alignment, or ghost-float style. Open another scene only to match an existing end-state/handoff, or when John names a motion override (subtract slide, write in black, FOIL).

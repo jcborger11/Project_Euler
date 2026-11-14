@@ -1,0 +1,25 @@
+---
+description: Wrap high-quality Manim renders with caffeinate so the Mac does not sleep
+alwaysApply: true
+---
+
+# High-quality Manim renders stay awake
+
+On this Mac the display sleeps after 10 minutes, and the system is then allowed to sleep. A long `-qh` scene can go quiet for more than a minute, so an open terminal will not hold the machine awake.
+
+## Requirement
+
+Every **1080p60** render (`-qh`, `-pqh`, or an export batch) must run under `caffeinate -s` on the same line as `manim`.
+
+`-ql` iteration renders stay as they are.
+
+```bash
+caffeinate -s .venv/bin/manim -qh videos/manim/euler_NNNN/scene_XX.py ProblemNSceneX
+```
+
+`videos/export_checks.py` `run_export` must launch each scene the same way on macOS: `caffeinate -s`, then the manim binary.
+
+- `-s` holds the Mac awake only while it is on AC power. Plug in before starting, and leave it plugged in.
+- A batch that starts the next scene immediately can use one `caffeinate` per scene. If anything may sit idle between scenes, wrap the whole sequence in one `caffeinate -s`.
+- Leave the lid open. Closing it sleeps the machine anyway.
+- Do not pass `-p` / `--preview`.
